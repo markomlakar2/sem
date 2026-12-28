@@ -33,7 +33,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 const $=id=>document.getElementById(id);
 const say=(t,m)=>{document.body.className='';$('t').textContent=t;$('m').textContent=m};
 const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-const locked=(m='You need the key to unlock it. Find the key, then scan it here.')=>{say('My heart is locked',m);$('scan').hidden=false};
+const locked=(m='You need the key to unlock it. Find the key, then scan it here.')=>{say('The heart is locked',m);$('scan').hidden=false};
 
 // Scanner: the secret code holds either the bare key or the full link ending in #key.
 const video=document.querySelector('#cam video');
@@ -48,7 +48,7 @@ const open=async()=>{
   cam.then(s=>{if(id===run)stream=s;else s.getTracks().forEach(t=>t.stop())},()=>{});
   await Promise.all([cam,loadReader()]);
   if(id!==run)return;
-  $('hint').textContent='Point the camera at the key to my heart';$('cam').hidden=false;
+  $('hint').textContent='Point the camera at the key';$('cam').hidden=false;
   video.srcObject=stream;await video.play();
  }catch(e){
   if(id!==run)return;
@@ -80,7 +80,7 @@ addEventListener('hashchange',()=>location.reload());
  if(!/^[\w-]{22}$/.test(k))return locked();
  if(!self.crypto?.subtle){if(location.protocol==='http:')location.protocol='https:';return}
  let data;
- try{const r=await fetch('story.bin?v=bcd7fbee58');if(!r.ok)throw 0;data=new Uint8Array(await r.arrayBuffer())}
+ try{const r=await fetch('story.bin?v=7f8fa963f7');if(!r.ok)throw 0;data=new Uint8Array(await r.arrayBuffer())}
  catch{return say('Connection lost','Check your internet and reload the page.')}
  let s;
  try{const key=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']);
