@@ -80,13 +80,13 @@ addEventListener('hashchange',()=>location.reload());
  if(!/^[\w-]{22}$/.test(k))return locked();
  if(!self.crypto?.subtle){if(location.protocol==='http:')location.protocol='https:';return}
  let data;
- try{const r=await fetch('story.bin?v=acb5db34cd');if(!r.ok)throw 0;data=new Uint8Array(await r.arrayBuffer())}
+ try{const r=await fetch('story.bin?v=c259aa7b4b');if(!r.ok)throw 0;data=new Uint8Array(await r.arrayBuffer())}
  catch{return say('Connection lost','Check your internet and reload the page.')}
  let s;
  try{const key=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']);
   s=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12))))}
  catch{return locked('This code does not open the gift. Scan the secret one.')}
- const urls={};for(const n in s.photos)urls[n]=URL.createObjectURL(new Blob([b64(s.photos[n])],{type:'image/jpeg'}));
+ const urls={};for(const n in s.photos)urls[n]=URL.createObjectURL(new Blob([b64(s.photos[n])],{type:n.endsWith('.mp3')?'audio/mpeg':'image/jpeg'}));
  document.open();document.write(s.html.replace('__PHOTOS__',()=>JSON.stringify(urls)));document.close();
 })();
 }
