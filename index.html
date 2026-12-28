@@ -9,7 +9,7 @@
 <style>
 html,body{height:100%;margin:0}
 body{display:grid;place-content:center;justify-items:center;gap:20px;padding:24px;box-sizing:border-box;background:#c8102e;color:#fff;font:500 18px/1.45 "Trebuchet MS",sans-serif;text-align:center}
-h1{margin:0;font-size:34px;line-height:1.1}p{margin:0;max-width:30ch}
+h1{margin:0;font-size:34px;line-height:1.1}p{margin:0;max-width:30ch;text-wrap:balance}
 svg{width:88px}
 @media(prefers-reduced-motion:no-preference){.wait svg{animation:b 1s ease-in-out infinite alternate}}
 @keyframes b{to{transform:scale(1.14)}}
@@ -26,14 +26,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 <body class="wait">
 <svg viewBox="0 0 24 22" fill="#fff" aria-hidden="true"><path d="M12 22C5 16 0 12 0 6.500A6.300 6.300 0 0 1 12 3.500 6.300 6.300 0 0 1 24 6.500C24 12 19 16 12 22"/></svg>
 <h1 id="t">One moment…</h1><p id="m" role="status"></p>
-<button id="scan" type="button" hidden>Scan the code</button>
+<button id="scan" type="button" hidden>Scan the key</button>
 <div id="cam" hidden><video muted playsinline></video><i></i><p id="hint" role="status"></p><button id="stop" type="button">Cancel</button></div>
 <script>
 {
 const $=id=>document.getElementById(id);
 const say=(t,m)=>{document.body.className='';$('t').textContent=t;$('m').textContent=m};
 const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-const locked=(m='To open it, tap the button and scan the secret QR code.')=>{say('This is a private gift',m);$('scan').hidden=false};
+const locked=(m='You need the key to unlock it. Find the key, then scan it here.')=>{say('My heart is locked',m);$('scan').hidden=false};
 
 // Scanner: the secret code holds either the bare key or the full link ending in #key.
 const video=document.querySelector('#cam video');
@@ -48,12 +48,12 @@ const open=async()=>{
   cam.then(s=>{if(id===run)stream=s;else s.getTracks().forEach(t=>t.stop())},()=>{});
   await Promise.all([cam,loadReader()]);
   if(id!==run)return;
-  $('hint').textContent='Point the camera at the secret QR code';$('cam').hidden=false;
+  $('hint').textContent='Point the camera at the key to my heart';$('cam').hidden=false;
   video.srcObject=stream;await video.play();
  }catch(e){
   if(id!==run)return;
   close();
-  return locked(e.name==='NotAllowedError'?'To scan the code, allow camera access and try again.':e.message==='reader'?'Connection lost. Check your internet and try again.':'The camera will not open. Close other apps that use it and try again.');
+  return locked(e.name==='NotAllowedError'?'To scan the key, allow camera access and try again.':e.message==='reader'?'Connection lost. Check your internet and try again.':'The camera will not open. Close other apps that use it and try again.');
  }
  const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});
  const look=()=>{
@@ -65,7 +65,7 @@ const open=async()=>{
    const text=jsQR(x.getImageData(0,0,c.width,c.width).data,c.width,c.width,{inversionAttempts:'dontInvert'})?.data.trim();
    const k=text?.match(/(?:^|#)([\w-]{22})$/)?.[1];
    if(k){close();if(location.hash.slice(1)===k)location.reload();else location.hash=k;return}
-   if(text)$('hint').textContent='This is not the secret code. Try the other one.';
+   if(text)$('hint').textContent='This is not the key. Try the other code.';
   }
   setTimeout(look,120);
  };
@@ -80,12 +80,12 @@ addEventListener('hashchange',()=>location.reload());
  if(!/^[\w-]{22}$/.test(k))return locked();
  if(!self.crypto?.subtle){if(location.protocol==='http:')location.protocol='https:';return}
  let data;
- try{const r=await fetch('story.bin?v=709944844f');if(!r.ok)throw 0;data=new Uint8Array(await r.arrayBuffer())}
+ try{const r=await fetch('story.bin?v=bcd7fbee58');if(!r.ok)throw 0;data=new Uint8Array(await r.arrayBuffer())}
  catch{return say('Connection lost','Check your internet and reload the page.')}
  let s;
  try{const key=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']);
   s=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12))))}
- catch{return locked('This code does not open the gift. Scan the secret one.')}
+ catch{return locked('This key does not fit. Try the other code.')}
  const urls={};for(const n in s.photos)urls[n]=URL.createObjectURL(new Blob([b64(s.photos[n])],{type:n.endsWith('.mp3')?'audio/mpeg':'image/jpeg'}));
  document.open();document.write(s.html.replace('__PHOTOS__',()=>JSON.stringify(urls)));document.close();
 })();
