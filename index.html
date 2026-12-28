@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Un regalo</title>
+<title>A gift</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
@@ -25,15 +25,15 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 </head>
 <body class="wait">
 <svg viewBox="0 0 24 22" fill="#fff" aria-hidden="true"><path d="M12 22C5 16 0 12 0 6.500A6.300 6.300 0 0 1 12 3.500 6.300 6.300 0 0 1 24 6.500C24 12 19 16 12 22"/></svg>
-<h1 id="t">Un attimo…</h1><p id="m" role="status"></p>
-<button id="scan" type="button" hidden>Scansiona il codice</button>
-<div id="cam" hidden><video muted playsinline></video><i></i><p id="hint" role="status"></p><button id="stop" type="button">Annulla</button></div>
+<h1 id="t">One moment…</h1><p id="m" role="status"></p>
+<button id="scan" type="button" hidden>Scan the code</button>
+<div id="cam" hidden><video muted playsinline></video><i></i><p id="hint" role="status"></p><button id="stop" type="button">Cancel</button></div>
 <script>
 {
 const $=id=>document.getElementById(id);
 const say=(t,m)=>{document.body.className='';$('t').textContent=t;$('m').textContent=m};
 const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-const locked=(m='Per aprirlo, tocca il pulsante e scansiona il codice QR segreto.')=>{say('Questo è un regalo privato',m);$('scan').hidden=false};
+const locked=(m='To open it, tap the button and scan the secret QR code.')=>{say('This is a private gift',m);$('scan').hidden=false};
 
 // Scanner: the secret code holds either the bare key or the full link ending in #key.
 const video=document.querySelector('#cam video');
@@ -41,19 +41,19 @@ let stream,run=0;
 const loadReader=()=>self.jsQR?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='jsQR.js';s.onload=ok;s.onerror=()=>{s.remove();no(Error('reader'))};document.head.append(s)});
 const close=()=>{run++;stream?.getTracks().forEach(t=>t.stop());stream=video.srcObject=null;$('cam').hidden=true;$('scan').disabled=false};
 const open=async()=>{
- if(!navigator.mediaDevices?.getUserMedia)return locked('Qui la fotocamera non è disponibile. Apri questa pagina in Safari o Chrome.');
+ if(!navigator.mediaDevices?.getUserMedia)return locked('The camera is not available here. Open this page in Safari or Chrome.');
  const id=++run;$('scan').disabled=true;
  try{
   const cam=navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}});
   cam.then(s=>{if(id===run)stream=s;else s.getTracks().forEach(t=>t.stop())},()=>{});
   await Promise.all([cam,loadReader()]);
   if(id!==run)return;
-  $('hint').textContent='Inquadra il codice QR segreto';$('cam').hidden=false;
+  $('hint').textContent='Point the camera at the secret QR code';$('cam').hidden=false;
   video.srcObject=stream;await video.play();
  }catch(e){
   if(id!==run)return;
   close();
-  return locked(e.name==='NotAllowedError'?'Per scansionare il codice, consenti l’uso della fotocamera e riprova.':e.message==='reader'?'Connessione persa. Controlla internet e riprova.':'La fotocamera non si apre. Chiudi le altre app che la usano e riprova.');
+  return locked(e.name==='NotAllowedError'?'To scan the code, allow camera access and try again.':e.message==='reader'?'Connection lost. Check your internet and try again.':'The camera will not open. Close other apps that use it and try again.');
  }
  const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});
  const look=()=>{
@@ -65,7 +65,7 @@ const open=async()=>{
    const text=jsQR(x.getImageData(0,0,c.width,c.width).data,c.width,c.width,{inversionAttempts:'dontInvert'})?.data.trim();
    const k=text?.match(/(?:^|#)([\w-]{22})$/)?.[1];
    if(k){close();if(location.hash.slice(1)===k)location.reload();else location.hash=k;return}
-   if(text)$('hint').textContent='Questo non è il codice segreto. Prova con l’altro.';
+   if(text)$('hint').textContent='This is not the secret code. Try the other one.';
   }
   setTimeout(look,120);
  };
@@ -80,12 +80,12 @@ addEventListener('hashchange',()=>location.reload());
  if(!/^[\w-]{22}$/.test(k))return locked();
  if(!self.crypto?.subtle){if(location.protocol==='http:')location.protocol='https:';return}
  let data;
- try{const r=await fetch('story.bin?v=cefda24067');if(!r.ok)throw 0;data=new Uint8Array(await r.arrayBuffer())}
- catch{return say('Connessione persa','Controlla internet e ricarica la pagina.')}
+ try{const r=await fetch('story.bin?v=a218c5a718');if(!r.ok)throw 0;data=new Uint8Array(await r.arrayBuffer())}
+ catch{return say('Connection lost','Check your internet and reload the page.')}
  let s;
  try{const key=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']);
   s=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12))))}
- catch{return locked('Questo codice non apre il regalo. Scansiona quello segreto.')}
+ catch{return locked('This code does not open the gift. Scan the secret one.')}
  const urls={};for(const n in s.photos)urls[n]=URL.createObjectURL(new Blob([b64(s.photos[n])],{type:'image/jpeg'}));
  document.open();document.write(s.html.replace('__PHOTOS__',()=>JSON.stringify(urls)));document.close();
 })();
