@@ -80,7 +80,7 @@ addEventListener('hashchange',()=>location.reload());
  if(!/^[\w-]{22}$/.test(k))return locked();
  if(!self.crypto?.subtle){if(location.protocol==='http:')location.protocol='https:';return}
  let data;
- try{const r=await fetch('story.bin?v=3f5d86edcc');if(!r.ok)throw 0;data=new Uint8Array(await r.arrayBuffer())}
+ try{const r=await fetch('story.bin?v=3c0b966642');if(!r.ok)throw 0;data=new Uint8Array(await r.arrayBuffer())}
  catch{return say('Connessione persa','Controlla internet e ricarica la pagina.')}
  let s;
  try{const key=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']);
